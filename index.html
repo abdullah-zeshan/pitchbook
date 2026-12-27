@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://zmbeajgkqnxmfrqrhmgc.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Pitchbook: turf and indoor sports booking</title>
+<meta name="description" content="Pitchbook shows live open slots and prices for turfs, futsal, badminton, padel and gaming venues. Book online in a minute.">
+<meta name="theme-color" content="#0F5132">
+<meta property="og:type" content="website"><meta property="og:title" content="Pitchbook: turf and indoor sports booking"><meta property="og:description" content="See what’s free and book it in a minute. Live slots and prices for turfs and indoor courts.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#F4F7F3;--sf:#fff;--ink:#13201A;--mut:#566860;--ln:#D3DCD5;--turf:#0F5132;--acc:#D9480F;--accink:#fff;--free:#E4F2E8;--busy:#E7EAE8;--hero:#0F5132;--ok:#0F6B3B;--warn:#8A5A00;--bad:#9B2C2C;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1712;--sf:#14241C;--ink:#EAF1EC;--mut:#9DB0A5;--ln:#2A3F34;--turf:#23784C;--acc:#F58A53;--accink:#1B0D04;--free:#193226;--busy:#1D2923;--hero:#0A3A25;--ok:#6FD39B;--warn:#F0B95A;--bad:#F08A8A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0C1712;--sf:#14241C;--ink:#EAF1EC;--mut:#9DB0A5;--ln:#2A3F34;--turf:#23784C;--acc:#F58A53;--accink:#1B0D04;--free:#193226;--busy:#1D2923;--hero:#0A3A25;--ok:#6FD39B;--warn:#F0B95A;--bad:#F08A8A;color-scheme:dark}
+[hidden]{display:none!important}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Public Sans",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+h1,h2,h3,.brand{font-family:"Bricolage Grotesque","Public Sans",sans-serif;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--ln)}
+.bar0{display:flex;align-items:center;gap:20px;min-height:62px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.brand{font-weight:800;font-size:1.35rem;text-decoration:none;display:flex;align-items:center;gap:8px;color:var(--turf)}
+:root[data-theme="dark"] .brand{color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .brand{color:var(--ink)}}
+nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+nav a{padding:8px 12px;border-radius:8px;text-decoration:none;font-weight:500;color:var(--mut)}
+nav a:hover{background:var(--busy)}
+nav a[aria-current="page"]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc);border-radius:0}
+#acct{display:flex;align-items:center;gap:12px}
+.who{display:flex;flex-direction:column;line-height:1.15;font-weight:600;text-align:right}
+.who small{font-weight:400;color:var(--mut)}
+.btn{background:var(--turf);color:#fff;border:0;border-radius:999px;padding:11px 22px;font-weight:600;text-decoration:none;display:inline-block;text-align:center}
+.btn:hover{filter:brightness(1.12)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.sm{padding:8px 16px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ln)}
+.btn.acc{background:var(--acc);color:var(--accink)}
+.lnk{background:none;border:0;text-decoration:underline;color:var(--mut);padding:6px}
+.hero{background:var(--hero) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500' fill='none' stroke='white' stroke-opacity='.13' stroke-width='3'%3E%3Crect x='20' y='20' width='760' height='460'/%3E%3Cpath d='M400 20V480'/%3E%3Ccircle cx='400' cy='250' r='70'/%3E%3Crect x='20' y='150' width='110' height='200'/%3E%3Crect x='670' y='150' width='110' height='200'/%3E%3C/svg%3E") center/cover no-repeat;color:#fff;padding:48px 0 56px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:40px;align-items:start}
+.htxt{padding-top:12px}
+.htxt h1{font-weight:800;font-size:clamp(2.3rem,5.2vw,3.9rem);line-height:1.02;letter-spacing:-.02em;max-width:12ch}
+.htxt p{font-size:1.1rem;max-width:38ch;margin:20px 0 0;color:rgba(255,255,255,.88)}
+.card{background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-radius:16px;padding:20px}
+.ct{font-weight:800;font-size:1.3rem;margin-bottom:14px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.seg button{border:1.5px solid var(--ln);background:var(--sf);border-radius:10px;padding:9px 10px;text-align:left;display:flex;flex-direction:column;line-height:1.25}
+.seg button span{font-size:.78rem;color:var(--mut)}
+.seg button[aria-pressed="true"]{border-color:var(--turf);box-shadow:inset 0 0 0 1.5px var(--turf);background:var(--free)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.days button{border:1.5px solid var(--ln);background:var(--sf);border-radius:10px;padding:6px 0;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.days span{font-size:.75rem;color:var(--mut)}
+.days button[aria-pressed="true"]{background:var(--turf);border-color:var(--turf);color:#fff}
+.days button[aria-pressed="true"] span{color:rgba(255,255,255,.85)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.slot{border:1.5px solid var(--ln);background:var(--free);border-radius:8px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;line-height:1.25;font-size:.9rem;min-width:0}
+.slot span{font-size:.7rem;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.slot:hover{border-color:var(--turf)}
+.slot.busy{background:repeating-linear-gradient(135deg,var(--busy) 0 6px,transparent 6px 12px),var(--busy);border-style:dashed;color:var(--mut)}
+.slot.past{opacity:.5;background:var(--busy)}
+.slot.sel{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.slot.sel span{color:var(--accink)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;color:var(--mut);margin:12px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1.5px solid var(--ln);vertical-align:-1px;margin-right:6px;background:var(--free)}
+.legend i.b{background:var(--busy);border-style:dashed}
+.legend i.s{background:var(--acc);border-color:var(--acc)}
+.bar{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:end;padding-top:14px;border-top:1px solid var(--ln)}
+.bar label,.fld{display:flex;flex-direction:column;font-size:.8rem;color:var(--mut);gap:4px}
+select,input{background:var(--bg);border:1.5px solid var(--ln);border-radius:8px;padding:8px 10px;color:var(--ink);min-width:0}
+.sum{display:flex;flex-direction:column;line-height:1.3;font-size:.9rem;min-width:0}
+.sum span{color:var(--mut);font-size:.8rem}
+.sec{padding-top:64px;padding-bottom:8px}
+.sec h2,.pt{font-weight:800;font-size:clamp(1.6rem,3.2vw,2.2rem);letter-spacing:-.01em;margin-bottom:8px}
+.lead{color:var(--mut);max-width:60ch;margin:0 0 28px}
+.steps{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:16px;counter-reset:s}
+.steps li{counter-increment:s;border-top:3px solid var(--turf);padding-top:12px}
+.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--turf);color:#fff;font-weight:600;font-size:.85rem;margin-bottom:8px}
+.steps b{display:block}
+.steps span{color:var(--mut);font-size:.92rem}
+.cmp{border:1px solid var(--ln);border-radius:14px;overflow:hidden;background:var(--sf)}
+.cmp>div{display:grid;grid-template-columns:1fr 1fr}
+.cmp>div+div{border-top:1px solid var(--ln)}
+.cmp p{margin:0;padding:16px 20px}
+.cmp .h p{font-weight:600;background:var(--free)}
+.cmp p:first-child{color:var(--mut);border-right:1px solid var(--ln)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding-bottom:0}
+.two h3{font-size:1.3rem;font-weight:800;margin-bottom:12px}
+.two ul{margin:0 0 20px;padding-left:20px}
+.two li{margin:6px 0}
+footer{margin-top:72px;border-top:1px solid var(--ln);padding:28px 0;color:var(--mut);font-size:.9rem}
+.pt{margin-bottom:20px}
+.empty{border:1.5px dashed var(--ln);border-radius:14px;padding:40px 20px;text-align:center}
+.empty p{margin:0 0 16px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.list li{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:14px 16px}
+.list li>div:first-child{flex:1;min-width:180px;display:flex;flex-direction:column;line-height:1.35}
+.list li>div span{color:var(--mut);font-size:.92rem}
+.amt{font-weight:600}
+.pill{border:1.5px solid currentColor;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600}
+.pill.confirmed{color:var(--ok)}.pill.pending{color:var(--warn)}.pill.rejected,.pill.cancelled{color:var(--mut)}
+.note{color:var(--mut);font-size:.9rem;margin:12px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px}
+.tabs button{border:1.5px solid var(--ln);background:var(--sf);border-radius:999px;padding:8px 16px;font-weight:500}
+.tabs button[aria-pressed="true"]{background:var(--turf);border-color:var(--turf);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}
+.stats>div{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column}
+.stats b{font:800 1.9rem/1.1 "Bricolage Grotesque",sans-serif}
+.stats span{color:var(--mut);font-size:.9rem}
+h2.s2{font-size:1.25rem;font-weight:800;margin:28px 0 10px}
+.scrollx{overflow-x:auto;border:1px solid var(--ln);border-radius:12px;background:var(--sf)}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--ln);font-size:.92rem}
+th{color:var(--mut);font-weight:500;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+.mform,#pf{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+.mform .full{grid-column:1/-1}
+.err{color:var(--bad);margin:0;font-weight:500}
+fieldset{border:1px solid var(--ln);border-radius:12px;display:grid;gap:10px;background:var(--sf);margin:0}
+legend{font-weight:600;padding:0 6px}
+.adm-fac{max-width:640px}
+.bars{display:flex;align-items:flex-end;gap:12px;height:210px;padding:16px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;max-width:640px}
+.bars>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:.8rem;min-width:0}
+.bars i{display:block;width:100%;max-width:56px;background:var(--turf);border-radius:6px 6px 0 0;min-height:3px}
+.bars em{font-style:normal;color:var(--mut)}
+.rep2{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:640px}
+.rep2 ul{margin:0;padding-left:20px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);z-index:40;font-weight:500}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+dialog{border:1px solid var(--ln);border-radius:16px;background:var(--sf);color:var(--ink);padding:24px;width:min(420px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog form{display:grid;gap:12px}
+dialog{max-height:calc(100dvh - 32px);overflow:auto}
+.own{display:grid;gap:12px}
+.sports{border:1px solid var(--ln);border-radius:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;background:none;margin:0}
+.cnt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.88rem;color:var(--ink)}
+.cnt input{width:60px;padding:6px 8px}
+dialog h2{font-size:1.4rem;font-weight:800}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mode button{border:1.5px solid var(--ln);background:var(--sf);border-radius:8px;padding:8px}
+.mode button[aria-pressed="true"]{background:var(--turf);border-color:var(--turf);color:#fff}
+.roles{display:flex;gap:16px;border:0;padding:0;background:none}
+.roles label{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:.95rem}
+.roles input{accent-color:var(--turf)}
+@media (max-width:900px){.hgrid{grid-template-columns:1fr}.htxt h1{max-width:none}.steps{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+@media (max-width:560px){.hero{padding:32px 0 40px}.seg{grid-template-columns:1fr}.seg button{flex-direction:row;gap:8px;align-items:baseline}.bar{grid-template-columns:1fr 1fr}.sum{grid-column:1/-1;order:3}.bar .btn{grid-column:1/-1}.stats,.rep2{grid-template-columns:1fr}.cmp>div{grid-template-columns:1fr}.cmp p:first-child{border-right:0;padding-bottom:0}.steps{grid-template-columns:1fr}.who{display:none}.grid{gap:5px}.slot{font-size:.82rem}}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar0">
+<a class="brand" href="#home"><svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="24" height="18" rx="2"/><path d="M13 1v18"/><circle cx="13" cy="10" r="3.5"/></svg>Pitchbook</a>
+<nav id="nav" aria-label="Main"></nav><div id="acct"></div></div></header>
+
+<main>
+<section id="v-home">
+<div class="hero"><div class="wrap hgrid">
+<div class="htxt"><h1>See what’s free. Book it in a minute.</h1>
+<p>Live slots and prices for turfs, futsal courts and gaming arenas. Phone and WhatsApp bookings land on the same calendar, so a slot is never sold twice.</p></div>
+<div class="card" id="booker"></div>
+</div></div>
+
+<section class="wrap sec"><h2>How one booking moves through the system</h2>
+<p class="lead">Online requests and bookings the owner types in after a call or WhatsApp message all follow the same path.</p>
+<ol class="steps">
+<li><b>View slots</b><span>See live availability and prices.</span></li>
+<li><b>Request</b><span>Book online, or the owner enters a call or WhatsApp booking.</span></li>
+<li><b>Conflict check</b><span>The system confirms the slot is free.</span></li>
+<li><b>Confirm</b><span>The owner approves or rejects.</span></li>
+<li><b>Update</b><span>Calendar and reports refresh.</span></li>
+</ol></section>
+
+<section class="wrap sec"><h2>What changes for a venue</h2>
+<p class="lead">Many small venues still run on phone calls, WhatsApp chats and notebooks. Four everyday problems go away.</p>
+<div class="cmp">
+<div class="h"><p>Today at most venues</p><p>With Pitchbook</p></div>
+<div><p>Endless calls and messages to ask about availability and prices</p><p>Open slots and prices are on the website</p></div>
+<div><p>The same slot promised to two people</p><p>Overlapping bookings are blocked automatically</p></div>
+<div><p>Bookings scattered across notebooks, chats and memory</p><p>One calendar for online, phone and WhatsApp bookings</p></div>
+<div><p>No view of revenue, busy hours or history</p><p>Daily, weekly and monthly reports</p></div>
+</div></section>
+
+<section class="wrap sec two">
+<div class="card"><h3>For players</h3><ul>
+<li>Register and log in to a secure account</li>
+<li>Browse facilities, prices and free slots</li>
+<li>Request a booking by date, start time and duration</li>
+<li>Track whether it is confirmed or rejected</li>
+<li>See your booking history and cancel under the venue’s policy</li></ul>
+<a class="btn" href="#book">Book a slot</a></div>
+<div class="card"><h3>For facility owners</h3><ul>
+<li>See today’s bookings and revenue on one dashboard</li>
+<li>Manage facilities, slots and prices</li>
+<li>Approve or reject online requests</li>
+<li>Add phone and WhatsApp bookings in seconds</li>
+<li>Slots close the moment they are booked</li></ul>
+<a class="btn ghost" href="#admin">Open owner dashboard</a></div>
+</section>
+</section>
+
+<section id="v-mine" class="wrap sec" hidden></section>
+<section id="v-admin" class="wrap sec" hidden></section>
+</main>
+
+<footer><div class="wrap">Pitchbook is a first-semester ICT Lab prototype for turf and indoor sports facilities. Payment is made at the venue.</div></footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dlg" aria-labelledby="dt">
+<form id="af" method="dialog">
+<h2 id="dt">Log in</h2>
+<div class="mode"><button type="button" data-act="mode" data-v="login" aria-pressed="true">Log in</button><button type="button" data-act="mode" data-v="reg" aria-pressed="false">Register</button></div>
+<label class="fld" id="nm" hidden>Full name<input name="name" autocomplete="name" maxlength="80"></label>
+<fieldset class="roles" id="rolebox" hidden><legend class="fld">I am a</legend>
+<label><input type="radio" name="acct" value="player" checked>Player</label>
+<label><input type="radio" name="acct" value="owner">Facility owner</label></fieldset>
+<div id="ownbox" class="own" hidden>
+<label class="fld">Venue name<input name="venue" maxlength="80"></label>
+<label class="fld">Phone number<input name="ophone" type="tel" pattern="[0-9+ ]{10,16}" title="Digits only, for example 0300 0000000"></label>
+<fieldset class="sports"><legend class="fld">How many of each do you have?</legend>
+<label class="cnt">Football turfs<input type="number" name="sp-football" min="0" max="10" value="0"></label>
+<label class="cnt">Cricket turfs<input type="number" name="sp-cricket" min="0" max="10" value="0"></label>
+<label class="cnt">Badminton courts<input type="number" name="sp-badminton" min="0" max="10" value="0"></label>
+<label class="cnt">Padel courts<input type="number" name="sp-padel" min="0" max="10" value="0"></label>
+<label class="cnt">Futsal courts<input type="number" name="sp-futsal" min="0" max="10" value="0"></label>
+<label class="cnt">Gaming arenas<input type="number" name="sp-gaming" min="0" max="10" value="0"></label></fieldset>
+<p class="note" style="margin:0">New venues are checked before they go live. Until then you can book slots as a player.</p></div>
+<label class="fld">Email<input name="email" type="email" required autocomplete="email"></label>
+<label class="fld">Password<input name="password" type="password" required minlength="6" autocomplete="current-password"></label>
+<p class="err" id="aerr" role="alert" style="margin:0"></p>
+<button type="button" class="lnk" id="fg" data-act="forgot" style="justify-self:start;padding:0">Forgot password?</button>
+<div style="display:flex;gap:10px"><button class="btn" id="sub" style="flex:1">Log in</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div>
+</form></dialog>
+<dialog id="dlg2" aria-labelledby="dt2">
+<form id="rf" method="dialog"><h2 id="dt2">Choose a new password</h2>
+<label class="fld">New password (8 or more characters)<input name="np" type="password" required minlength="8" autocomplete="new-password"></label>
+<p class="err" id="rerr" role="alert" style="margin:0"></p>
+<button class="btn">Save new password</button></form></dialog>
+
+<script>
+const SB_URL='https://zmbeajgkqnxmfrqrhmgc.supabase.co',SB_KEY='sb_publishable_6euABRMlZtqFjf5P_ssbVg_DrtNxYty';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),K=5*36e5;
+const kNow=()=>new Date(Date.now()+K);
+const ymd=d=>d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
+const today=()=>ymd(kNow()),nowH=()=>kNow().getUTCHours();
+const addDay=(k,n)=>{const d=new Date(k+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return ymd(d)};
+const hr=h=>{const x=h%24;return (x%12||12)+(x<12?' AM':' PM')};
+const rs=n=>'Rs '+Number(n).toLocaleString('en-PK');
+const dayLabel=k=>new Date(k+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let F=[],B=[];
+const fac=id=>F.find(f=>f.id===id)||{name:'',sub:'',off:0,peak:0};
+const price=(f,s,d)=>{let t=0;for(let h=s;h<s+d;h++)t+=h>=18&&h<23?f.peak:f.off;return t};
+const live=b=>b.status==='pending'||b.status==='confirmed';
+const past=(date,h)=>date===today()&&h<=nowH();
+const isPast=(date,h)=>date<today()||past(date,h);
+const iso=(date,h)=>`${date}T${pad(h)}:00:00+05:00`;
+const norm=r=>{const a=new Date(r.starts_at).getTime(),t=new Date(a+K);return{id:r.id,fac:r.facility_id,date:ymd(t),s:t.getUTCHours(),d:(new Date(r.ends_at)-a)/36e5,who:r.customer_name,phone:r.phone,src:r.source,status:r.status,amt:r.amount,st:a}};
+const S={fac:null,date:today(),start:null,dur:1,busy:[],user:null,tab:'overview',afac:null,adate:today(),rep:'day',reg:false};
+let tt,lock=false,tok=0;
+const OF=()=>F.filter(f=>S.user&&f.owner===S.user.id);
+const fixAfac=()=>{if(!OF().some(f=>f.id===S.afac))S.afac=OF()[0]?.id||null};
+const SPN={football:'football turf',cricket:'cricket turf',badminton:'badminton court',padel:'padel court',futsal:'futsal court',gaming:'gaming arena'};
+const spText=o=>Object.entries(o||{}).map(([k,v])=>v+' × '+(SPN[k]||esc(k))).join(', ');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4500)}
+function paint(el,html){const a=document.activeElement,fk=a&&el.contains(a)?a.dataset.fk:null;el.innerHTML=html;if(fk){const n=el.querySelector('[data-fk="'+fk+'"]');if(n&&!n.disabled)n.focus()}}
+const busyAt=(m,fid,date,t)=>m==='c'?S.busy.find(b=>t>=b.s&&t<b.s+b.d):B.find(b=>live(b)&&b.fac===fid&&b.date===date&&t>=b.s&&t<b.s+b.d);
+const validRange=(fid,date,s,d)=>{if(s+d>24)return false;for(let h=s;h<s+d;h++)if(busyAt('c',fid,date,h)||isPast(date,h))return false;return true};
+const pill=s=>`<span class="pill ${s}">${{pending:'Awaiting approval',confirmed:'Confirmed',rejected:'Rejected',cancelled:'Cancelled'}[s]||esc(s)}</span>`;
+const SRC={online:'Online',phone:'Phone',whatsapp:'WhatsApp'};
+async function run(p,ok){const{error}=await p;if(error){toast(error.message);return false}if(ok)toast(ok);return true}
+
+/* ---------- Loading data ---------- */
+async function loadFac(){const{data,error}=await sb.from('facilities').select('*').eq('active',true).order('name');
+if(error){toast('Could not load facilities. Check your connection and refresh.');return}
+F=data.map(r=>({id:r.id,name:r.name,sub:r.sub||'',off:r.off_price,peak:r.peak_price,owner:r.owner_id}));if(!fac(S.fac).name)S.fac=F[0]?.id||null;fixAfac()}
+async function loadBusy(){if(!S.fac){S.busy=[];return}const my=++tok;
+const{data,error}=await sb.rpc('busy_slots',{p_fac:S.fac,p_from:iso(S.date,0),p_to:iso(addDay(S.date,1),0)});
+if(my!==tok)return;if(error){toast('Could not load availability.');S.busy=[];return}
+S.busy=data.map(r=>{const n=norm(r);return{s:n.s,d:n.d}})}
+async function loadOwner(){const{data,error}=await sb.from('bookings').select('*').order('starts_at').limit(2000);if(error)toast(error.message);const mine=new Set(OF().map(f=>f.id));B=(data||[]).map(norm).filter(b=>mine.has(b.fac))}
+async function loadApps(){if(!S.user||!S.user.admin){S.apps=[];return}const{data}=await sb.from('owner_requests').select('*').eq('status','pending').order('created_at');S.apps=data||[]}
+async function refreshAdmin(){await loadOwner();await loadApps();drawAdmin()}
+async function openAdmin(){if(S.user&&S.user.role==='owner'){drawAdmin();await loadOwner();await loadApps()}drawAdmin()}
+
+/* ---------- Slot grid ---------- */
+function slotGrid(fid,date,m){const f=fac(fid);let o='';
+for(let t=8;t<24;t++){const bk=busyAt(m,fid,date,t),p=past(date,t),pr=t>=18&&t<23?f.peak:f.off;
+const sel=m==='c'&&S.start!==null&&t>=S.start&&t<S.start+S.dur&&!bk;
+const cls='slot'+(bk?' busy':'')+(p&&!bk?' past':'')+(sel?' sel':'');
+if(m==='c'&&!bk&&!p)o+=`<button class="${cls}" data-act="pick" data-h="${t}" data-fk="s${t}" aria-pressed="${sel}" title="${hr(t)} to ${hr(t+1)}"><b>${hr(t)}</b><span>${rs(pr)}</span></button>`;
+else{const lab=bk?(m==='a'?esc(bk.who)+(bk.status==='pending'?' (pending)':''):'Booked'):p?'Passed':rs(pr);
+o+=`<div class="${cls}" title="${hr(t)} to ${hr(t+1)}"><b>${hr(t)}</b><span>${lab}</span></div>`}}
+return o}
+
+/* ---------- Player: booker ---------- */
+function drawBooker(){const el=$('#booker');
+if(!F.length){paint(el,`<h2 class="ct">Book a slot</h2><p class="note">Loading facilities…</p>`);return}
+const f=fac(S.fac),td=today(),days=[...Array(7)].map((_,i)=>addDay(td,i));
+const ok=S.start!==null&&validRange(S.fac,S.date,S.start,S.dur);
+paint(el,`<h2 class="ct">Book a slot</h2>
+<div class="seg" role="group" aria-label="Facility">${F.map(x=>`<button data-act="fac" data-v="${x.id}" data-fk="f${x.id}" aria-pressed="${x.id===S.fac}"><b>${esc(x.name)}</b><span>${esc(x.sub)}</span></button>`).join('')}</div>
+<div class="days" role="group" aria-label="Date">${days.map(k=>`<button data-act="date" data-v="${k}" data-fk="d${k}" aria-pressed="${k===S.date}" aria-label="${dayLabel(k)}"><span>${new Date(k+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'})}</span><b>${+k.slice(8)}</b></button>`).join('')}</div>
+<div class="grid">${slotGrid(S.fac,S.date,'c')}</div>
+<div class="legend"><span><i></i>Free</span><span><i class="s"></i>Your choice</span><span><i class="b"></i>Booked</span><span>Peak 6 to 11 PM</span></div>
+<div class="bar"><label>Duration<select id="dur" data-fk="dur">${[1,2,3,4].map(n=>`<option value="${n}"${n===S.dur?' selected':''}>${n} hour${n>1?'s':''}</option>`).join('')}</select></label>
+<div class="sum" aria-live="polite">${ok?`<b>${dayLabel(S.date)}, ${hr(S.start)} to ${hr(S.start+S.dur)}</b><span>${rs(price(f,S.start,S.dur))}, pay at the venue</span>`:'<span>Choose a start time</span>'}</div>
+<button class="btn acc" data-act="req"${ok&&!lock?'':' disabled'}>Request booking</button></div>`)}
+
+/* ---------- Player: my bookings ---------- */
+async function drawMine(){const el=$('#v-mine'),h='<h1 class="pt">My bookings</h1>';
+if(!S.user){paint(el,h+`<div class="empty"><p>Log in to see your requests and past bookings.</p><button class="btn" data-act="login">Log in</button></div>`);return}
+paint(el,h+'<p class="note">Loading your bookings…</p>');
+const{data,error}=await sb.from('bookings').select('*').eq('customer_id',S.user.id).order('starts_at',{ascending:false});
+if(error){paint(el,h+`<p class="err">${esc(error.message)}</p>`);return}
+const L=data.map(norm);
+paint(el,h+(L.length?`<ul class="list">${L.map(b=>{const can=b.st-Date.now()>=72e5;
+return `<li><div><b>${esc(fac(b.fac).name)}</b><span>${dayLabel(b.date)}, ${hr(b.s)} to ${hr(b.s+b.d)}</span></div><span class="amt">${rs(b.amt)}</span>${pill(b.status)}${live(b)?`<button class="btn ghost sm" data-act="cancel" data-id="${b.id}" data-fk="c${b.id}"${can?'':' disabled title="Cancellation closes 2 hours before the slot"'}>Cancel</button>`:''}</li>`}).join('')}</ul><p class="note">You can cancel until 2 hours before the slot starts.</p>`:`<div class="empty"><p>No bookings yet. Pick a free slot to send your first request.</p><a class="btn" href="#book">Book a slot</a></div>`))}
+
+/* ---------- Owner dashboard ---------- */
+const sum=a=>a.reduce((s,b)=>s+b.amt,0),kf=v=>v>=1000?(v/1000).toFixed(1).replace('.0','')+'k':String(v);
+const wd=k=>new Date(k+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',timeZone:'UTC'});
+const rows=L=>`<div class="scrollx"><table><thead><tr><th>Time<th>Facility<th>Customer<th>Source<th>Status</tr></thead><tbody>${L.map(b=>`<tr><td>${hr(b.s)} to ${hr(b.s+b.d)}<td>${esc(fac(b.fac).name)}<td>${esc(b.who)}${b.phone?'<br><small>'+esc(b.phone)+'</small>':''}<td>${SRC[b.src]}<td>${pill(b.status)}</tr>`).join('')}</tbody></table></div>`;
+const facSeg=(act,cur)=>`<div class="seg adm-fac" role="group" aria-label="Facility">${OF().map(x=>`<button data-act="${act}" data-v="${x.id}" data-fk="${act}${x.id}" aria-pressed="${x.id===cur}"><b>${esc(x.name)}</b><span>${esc(x.sub)}</span></button>`).join('')}</div>`;
+const TAB={
+overview(){const td=today(),L=B.filter(b=>b.date===td&&live(b)).sort((a,b)=>a.s-b.s),rev=sum(B.filter(b=>b.date===td&&b.status==='confirmed'));
+return `<div class="stats"><div><b>${L.length}</b><span>Bookings today</span></div><div><b>${rs(rev)}</b><span>Confirmed revenue today</span></div><div><b>${B.filter(b=>b.status==='pending').length}</b><span>Waiting for approval</span></div></div>
+<h2 class="s2">Today’s bookings</h2>`+(L.length?rows(L):'<p class="note">Nothing booked yet today. Online requests and manual entries appear here.</p>')},
+requests(){const L=B.filter(b=>b.status==='pending').sort((a,b)=>a.st-b.st);
+return `<h2 class="s2" style="margin-top:0">Requests waiting for you</h2>`+(L.length?`<ul class="list">${L.map(b=>`<li><div><b>${esc(b.who)} · ${esc(fac(b.fac).name)}</b><span>${dayLabel(b.date)}, ${hr(b.s)} to ${hr(b.s+b.d)} · ${SRC[b.src]}</span></div><span class="amt">${rs(b.amt)}</span><button class="btn sm" data-act="appr" data-id="${b.id}" data-fk="a${b.id}">Approve</button><button class="btn ghost sm" data-act="rej" data-id="${b.id}" data-fk="r${b.id}">Reject</button></li>`).join('')}</ul><p class="note">A pending request already holds its slot. Rejecting it opens the slot again.</p>`:'<div class="empty"><p>No requests are waiting. New online requests show up here.</p></div>')},
+calendar(){const f=fac(S.afac);
+return `${facSeg('afac',S.afac)}<label class="fld" style="max-width:220px;margin-bottom:14px">Date<input type="date" id="adate" data-fk="adate" value="${S.adate}"></label>
+<div class="grid" style="max-width:640px;grid-template-columns:repeat(auto-fill,minmax(88px,1fr))">${slotGrid(S.afac,S.adate,'a')}</div>
+<h2 class="s2">Add a phone or WhatsApp booking</h2><p class="note" style="margin-top:0">Adding to ${esc(f.name)} on ${dayLabel(S.adate)}. Change the facility or date above first.</p>
+<form id="mf" class="mform" style="max-width:640px"><label class="fld">Customer name<input name="name" required maxlength="80"></label><label class="fld">Phone number<input name="phone" type="tel" required pattern="[0-9+ ]{10,16}" title="Use digits only, for example 0300 0000000" placeholder="0300 0000000"></label>
+<label class="fld">Booked through<select name="src"><option value="phone">Phone call</option><option value="whatsapp">WhatsApp</option></select></label>
+<label class="fld">Start time<select name="s">${[...Array(16)].map((_,i)=>`<option value="${i+8}"${i+8===18?' selected':''}>${hr(i+8)}</option>`).join('')}</select></label>
+<label class="fld">Duration<select name="d">${[1,2,3,4].map(n=>`<option value="${n}">${n} hour${n>1?'s':''}</option>`).join('')}</select></label>
+<button class="btn">Add booking</button><p class="err full" id="merr" role="alert"></p></form>`},
+prices(){return `<p class="note" style="margin-top:0">Peak hours run from 6 PM to 11 PM. New prices apply to bookings made after you save.</p>
+<form id="pf" style="max-width:640px">${OF().map(f=>`<fieldset class="full" style="grid-column:1/-1;grid-template-columns:1fr 1fr"><legend>${esc(f.name)}</legend><label class="fld">Off-peak, per hour (Rs)<input type="number" min="100" max="100000" step="50" name="${f.id}-off" value="${f.off}" required></label><label class="fld">Peak, per hour (Rs)<input type="number" min="100" max="100000" step="50" name="${f.id}-peak" value="${f.peak}" required></label></fieldset>`).join('')}<button class="btn">Save prices</button></form>`},
+applications(){const L=S.apps||[];return `<h2 class="s2" style="margin-top:0">Owner applications</h2>`+(L.length?`<ul class="list">${L.map(a=>`<li><div><b>${esc(a.venue_name)}</b><span>${spText(a.sports)} · ${esc(a.phone||'no phone')}</span></div><button class="btn sm" data-act="appo" data-id="${a.id}" data-fk="ao${a.id}">Approve</button><button class="btn ghost sm" data-act="rejo" data-id="${a.id}" data-fk="ro${a.id}">Reject</button></li>`).join('')}</ul><p class="note">Approving creates their courts and turfs with starting prices they can edit.</p>`:'<div class="empty"><p>No applications waiting.</p></div>')},
+reports(){const td=today(),conf=B.filter(b=>b.status==='confirmed'&&b.date<=td);let bars;
+if(S.rep==='day')bars=[...Array(7)].map((_,i)=>{const k=addDay(td,i-6);return{l:wd(k),v:sum(conf.filter(b=>b.date===k))}});
+else if(S.rep==='week')bars=[3,2,1,0].map(i=>{const hi=addDay(td,-7*i),lo=addDay(td,-7*i-6);return{l:i?i+' wk ago':'This week',v:sum(conf.filter(b=>b.date>=lo&&b.date<=hi))}});
+else bars=[2,1,0].map(i=>{const[y,m]=td.split('-'),d=new Date(Date.UTC(+y,m-1-i,1)),p=d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1);return{l:d.toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})+(i?'':' so far'),v:sum(conf.filter(b=>b.date.startsWith(p)))}});
+const mx=Math.max(1,...bars.map(b=>b.v)),hrs={};conf.forEach(b=>hrs[b.s]=(hrs[b.s]||0)+1);
+const top=Object.entries(hrs).sort((a,b)=>b[1]-a[1]).slice(0,3),sc=k=>conf.filter(b=>b.src===k).length;
+return `<div class="tabs" role="group" aria-label="Report period">${[['day','Daily'],['week','Weekly'],['month','Monthly']].map(([k,l])=>`<button data-act="rep" data-v="${k}" data-fk="p${k}" aria-pressed="${S.rep===k}">${l}</button>`).join('')}</div>
+<div class="bars" role="img" aria-label="Confirmed revenue: ${bars.map(b=>b.l+' '+rs(b.v)).join(', ')}">${bars.map(b=>`<div><span>${b.v?kf(b.v):'0'}</span><i style="height:${Math.round(b.v/mx*120)}px"></i><em>${b.l}</em></div>`).join('')}</div>
+<p class="note">Confirmed revenue in Rs. Total for this view: <b>${rs(bars.reduce((s,b)=>s+b.v,0))}</b></p>
+<div class="rep2"><div><h2 class="s2" style="margin-top:12px">Busiest start times</h2>${top.length?`<ul>${top.map(([h,n])=>`<li>${hr(+h)}: ${n} bookings</li>`).join('')}</ul>`:'<p class="note">No confirmed bookings yet.</p>'}</div>
+<div><h2 class="s2" style="margin-top:12px">Where bookings come from</h2><ul><li>Online: ${sc('online')}</li><li>Phone: ${sc('phone')}</li><li>WhatsApp: ${sc('whatsapp')}</li></ul></div></div>`}};
+function drawAdmin(){const el=$('#v-admin'),h='<h1 class="pt">Owner dashboard</h1>';
+if(!S.user){paint(el,h+`<div class="empty"><p>Log in as a facility owner to manage bookings, prices and reports.</p><button class="btn" data-act="login">Log in</button></div>`);return}
+if(S.user.role!=='owner'){const a=S.user.app;paint(el,h+`<div class="empty"><p>${a&&a.status==='pending'?'Your application for '+esc(a.venue_name)+' is waiting for approval. Until then you can book slots as a player.':a&&a.status==='rejected'?'Your owner application was not approved.':'This page is for facility owners. To list a venue, create a new account and choose Facility owner.'}</p></div>`);return}
+if(!OF().length){paint(el,h+`<div class="empty"><p>No facilities are linked to your account yet.</p></div>`);return}
+const np=B.filter(b=>b.status==='pending').length,na=(S.apps||[]).length,tabs=[['overview','Today'],['requests','Requests'+(np?' ('+np+')':'')],['calendar','Calendar'],['prices','Prices'],['reports','Reports']];
+if(S.user.admin)tabs.push(['applications','Owner applications'+(na?' ('+na+')':'')]);
+paint(el,h+`<div class="tabs" role="group" aria-label="Dashboard sections">${tabs.map(([k,l])=>`<button data-act="tab" data-v="${k}" data-fk="t${k}" aria-pressed="${S.tab===k}">${l}</button>`).join('')}</div><div>${TAB[S.tab]()}</div>`)}
+
+/* ---------- Account, nav, routing ---------- */
+function drawAcct(){const r=curRoute();
+$('#nav').innerHTML=[['book','Book a slot','home'],['mine','My bookings','mine']].concat(S.user&&(S.user.role==='owner'||S.user.app)?[['admin','Owner dashboard','admin']]:[]).map(([h,l,v])=>`<a href="#${h}"${r===v?' aria-current="page"':''}>${l}</a>`).join('');
+$('#acct').innerHTML=S.user?`<span class="who">${esc(S.user.name)}<small>${S.user.role==='owner'?'Facility owner':S.user.app&&S.user.app.status==='pending'?'Owner approval pending':'Player'}</small></span><button class="lnk" data-act="logout">Log out</button>`:`<button class="btn sm" data-act="login">Log in</button>`}
+const curRoute=()=>{const r=location.hash.slice(1);return r==='mine'?'mine':r==='admin'?'admin':'home'};
+function route(scroll){const v=curRoute();['home','mine','admin'].forEach(x=>$('#v-'+x).hidden=x!==v);
+if(v==='mine')drawMine();if(v==='admin')openAdmin();drawAcct();
+if(scroll){if(location.hash==='#book')$('#booker').scrollIntoView({block:'center'});else window.scrollTo(0,0)}}
+function openLogin(){S.reg=false;$('#af').reset();setMode();$('#dlg').showModal()}
+function syncOwn(){const f=$('#af'),own=S.reg&&f.elements.acct.value==='owner';$('#ownbox').hidden=!own;f.elements.venue.required=own;f.elements.ophone.required=own}
+function setMode(){const r=S.reg,f=$('#af');$('#rolebox').hidden=!r;$('#dt').textContent=r?'Create an account':'Log in';$('#sub').textContent=r?'Register':'Log in';$('#nm').hidden=!r;$('#fg').hidden=r;f.elements.name.required=r;f.elements.password.autocomplete=r?'new-password':'current-password';$('#aerr').textContent='';syncOwn();
+document.querySelectorAll('[data-act="mode"]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='reg')===r)))}
+async function loadUser(session){if(!session){S.user=null;B=[];route(false);return}
+const u=session.user,[{data},{data:app}]=await Promise.all([sb.from('profiles').select('full_name,role,is_admin').eq('id',u.id).maybeSingle(),sb.from('owner_requests').select('status,venue_name').eq('user_id',u.id).maybeSingle()]);
+S.user={id:u.id,email:u.email,name:(data&&data.full_name)||u.email.split('@')[0],role:data&&data.role==='owner'?'owner':'player',admin:!!(data&&data.is_admin),app:app||null};fixAfac();route(false)}
+
+/* ---------- Actions ---------- */
+const ACT={
+async fac(t){S.fac=t.dataset.v;S.start=null;drawBooker();await loadBusy();drawBooker()},
+async date(t){S.date=t.dataset.v;S.start=null;drawBooker();await loadBusy();drawBooker()},
+pick(t){S.start=+t.dataset.h;if(!validRange(S.fac,S.date,S.start,S.dur))S.dur=1;drawBooker()},
+async req(){if(!S.user){openLogin();return}if(lock)return;
+if(S.start===null||!validRange(S.fac,S.date,S.start,S.dur)){toast('That time is no longer free. Choose another slot.');return}
+lock=true;drawBooker();
+const ok=await run(sb.rpc('request_booking',{p_fac:S.fac,p_start:iso(S.date,S.start),p_hours:S.dur}),'Request sent. The owner will confirm or reject it. Check My bookings for the status.');
+lock=false;if(ok)S.start=null;await loadBusy();drawBooker()},
+login:openLogin,
+async logout(){await sb.auth.signOut();location.hash='#home';toast('You are logged out.')},
+mode(t){S.reg=t.dataset.v==='reg';setMode()},
+close(){$('#dlg').close()},
+async forgot(){const em=$('#af').elements.email.value.trim(),e=$('#aerr');if(!em){e.textContent='Enter your email above first, then click Forgot password.';return}
+await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});$('#dlg').close();toast('If that email has an account, a reset link is on its way. Check your inbox and spam.')},
+async cancel(t){if(await run(sb.rpc('cancel_booking',{p_id:t.dataset.id}),'Booking cancelled. The slot is open again.')){drawMine();await loadBusy();drawBooker()}},
+tab(t){S.tab=t.dataset.v;drawAdmin()},
+async appr(t){if(await run(sb.from('bookings').update({status:'confirmed'}).eq('id',t.dataset.id),'Booking confirmed.'))refreshAdmin()},
+async rej(t){if(await run(sb.from('bookings').update({status:'rejected'}).eq('id',t.dataset.id),'Request rejected. The slot is open again.')){refreshAdmin();await loadBusy();drawBooker()}},
+afac(t){S.afac=t.dataset.v;drawAdmin()},
+async appo(t){if(await run(sb.rpc('approve_owner',{p_id:t.dataset.id}),'Owner approved. Their turfs and courts are created.')){await loadFac();refreshAdmin();drawBooker()}},
+async rejo(t){if(await run(sb.rpc('reject_owner',{p_id:t.dataset.id}),'Application rejected.'))refreshAdmin()},
+rep(t){S.rep=t.dataset.v;drawAdmin()}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(t&&ACT[t.dataset.act]){e.preventDefault();ACT[t.dataset.act](t)}});
+document.addEventListener('change',async e=>{
+if(e.target.id==='dur'){const n=+e.target.value;if(S.start!==null&&!validRange(S.fac,S.date,S.start,n))toast('Those hours are not all free. Choose a shorter time.');else S.dur=n;drawBooker()}
+if(e.target.name==='acct')syncOwn();
+if(e.target.id==='adate'&&e.target.value){S.adate=e.target.value;drawAdmin()}});
+document.addEventListener('submit',async e=>{const id=e.target.id;if(!['af','mf','pf','rf'].includes(id))return;e.preventDefault();const fd=new FormData(e.target);
+if(id==='af'){const em=fd.get('email').trim(),pw=fd.get('password'),err=$('#aerr'),btn=$('#sub');err.textContent='';btn.disabled=true;
+if(S.reg){const nm=(fd.get('name')||'').trim();
+if(pw.length<8){err.textContent='Use a password with at least 8 characters.';btn.disabled=false;return}
+const own=fd.get('acct')==='owner',sports={};let tot=0;
+if(own){for(const k of Object.keys(SPN)){const n=Math.max(0,Math.min(10,Math.round(+fd.get('sp-'+k)||0)));if(n){sports[k]=n;tot+=n}}
+if(!(fd.get('venue')||'').trim()||tot<1){err.textContent='Enter your venue name and at least one turf or court.';btn.disabled=false;return}}
+const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{full_name:nm,account_type:own?'owner':'player',venue_name:own?fd.get('venue').trim():null,phone:own?fd.get('ophone').trim():null,sports:own?sports:null},emailRedirectTo:location.origin+location.pathname}});btn.disabled=false;
+if(error){err.textContent=error.message;return}
+if(data.user&&data.user.identities&&data.user.identities.length===0){err.textContent='This email already has an account. Choose Log in instead.';return}
+$('#dlg').close();toast((data.session?'Account created. You are signed in.':'Account created. Open the confirmation link we emailed you, then log in.')+(own?' Your venue will go live after approval.':''))}
+else{const{error}=await sb.auth.signInWithPassword({email:em,password:pw});btn.disabled=false;
+if(error){err.textContent=/invalid/i.test(error.message)?'Wrong email or password. Try again or use Forgot password.':error.message;return}
+$('#dlg').close();toast('You are logged in.')}}
+if(id==='rf'){const pw=fd.get('np');if(pw.length<8){$('#rerr').textContent='Use at least 8 characters.';return}
+const{error}=await sb.auth.updateUser({password:pw});if(error){$('#rerr').textContent=error.message;return}$('#dlg2').close();toast('Password updated. You are logged in.')}
+if(id==='mf'){const err=$('#merr'),s=+fd.get('s'),d=+fd.get('d');err.textContent='';
+const{error}=await sb.rpc('owner_add_booking',{p_fac:S.afac,p_name:fd.get('name'),p_phone:fd.get('phone').trim(),p_source:fd.get('src'),p_start:iso(S.adate,s),p_hours:d});
+if(error){err.textContent=error.message;return}toast('Booking added. The slot is now blocked.');await refreshAdmin()}
+if(id==='pf'){let ok=true;for(const f of OF()){const off=Math.round(+fd.get(f.id+'-off')),peak=Math.round(+fd.get(f.id+'-peak'));
+if(!(off>=100&&peak>=100&&off<=1e5&&peak<=1e5)){toast('Enter prices between Rs 100 and Rs 100,000.');return}
+if(!(await run(sb.from('facilities').update({off_price:off,peak_price:peak}).eq('id',f.id))))ok=false}
+await loadFac();drawBooker();drawAdmin();if(ok)toast('Prices saved.')}});
+window.addEventListener('hashchange',()=>route(true));
+sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>$('#dlg2').showModal(),0);setTimeout(()=>loadUser(session),0)});
+(async()=>{drawBooker();route(location.hash==='#book');await loadFac();await loadBusy();drawBooker()})();
+</script>
+</body>
+</html>
